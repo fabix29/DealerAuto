@@ -395,3 +395,16 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 10: MariaDB and full CRUD
 - [ ] Stage 11: authentication with JWT
 
+## Verification table: Stage 10
+
+| ID | Requirement | Where (permalink) | How to check |
+| -- | ----------- | ----------------- | ------------ |
+| S10-R1 | three tables with primary and foreign keys | [database/schema.sql#L17-L43](https://github.com/fabix29/DealerAuto/blob/ccfaf540173bd187c13a02ab947724ffd57d2349/database/schema.sql#L17-L43) | read |
+| S10-R2 | data survives server and container restart | [docker-compose.yml#L17-L21](https://github.com/fabix29/DealerAuto/blob/ccfaf540173bd187c13a02ab947724ffd57d2349/docker-compose.yml#L17-L21) (volume) | restart, refresh |
+| S10-R3 | list shows the body type name via JOIN | [routes/cars.js#L11-L16](https://github.com/fabix29/DealerAuto/blob/ccfaf540173bd187c13a02ab947724ffd57d2349/backend/src/routes/cars.js#L11-L16) (SELECT_CAR) | open the list |
+| S10-R4 | add, edit, toggle, delete from the UI | [CarDetailPage.jsx#L42-L56](https://github.com/fabix29/DealerAuto/blob/ccfaf540173bd187c13a02ab947724ffd57d2349/frontend/src/pages/CarDetailPage.jsx#L42-L56), [CarDetailPage.jsx#L85-L144](https://github.com/fabix29/DealerAuto/blob/ccfaf540173bd187c13a02ab947724ffd57d2349/frontend/src/pages/CarDetailPage.jsx#L85-L144) | try each |
+| S10-R5 | no SQL built from client values | [routes/cars.js#L24-L109](https://github.com/fabix29/DealerAuto/blob/ccfaf540173bd187c13a02ab947724ffd57d2349/backend/src/routes/cars.js#L24-L109) (all queries use ?) | search for ${ in queries |
+| S10-R6 | .env not on GitHub, app user is not root | [.gitignore](https://github.com/fabix29/DealerAuto/blob/main/.gitignore), [backend/.env.example](https://github.com/fabix29/DealerAuto/blob/main/backend/.env.example), [docker-compose.yml#L13-L14](https://github.com/fabix29/DealerAuto/blob/ccfaf540173bd187c13a02ab947724ffd57d2349/docker-compose.yml#L13-L14) | repo file list |
+| S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/fabix29/DealerAuto/blob/main/docker-compose.yml) | run both |
+| S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/fabix29/DealerAuto/blob/main/README.md), [ai-log/etapa-10.md](https://github.com/fabix29/DealerAuto/blob/main/ai-log/etapa-10.md) | read |
+| S10-R9 | commit "Stage 10" pushed | [commit](https://github.com/fabix29/DealerAuto/commits/main/) | commit history |
