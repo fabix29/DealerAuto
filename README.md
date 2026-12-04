@@ -358,3 +358,40 @@ Details per stage: see the ai-log/ folder.
 | S9-R5 | no CORS errors in the browser console | [app.js#L7-L9](https://github.com/fabix29/DealerAuto/blob/a0a9a37567622d983d01f74f72e68423b4771bfd/backend/src/app.js#L7-L9) (cors) | open console |
 | S9-R6 | README Stage 9 section + AI log | [README.md](https://github.com/fabix29/DealerAuto/blob/main/README.md), [ai-log/etapa-09.md](https://github.com/fabix29/DealerAuto/blob/main/ai-log/etapa-09.md) | read |
 | S9-R7 | commit "Stage 9" pushed | [commit](https://github.com/fabix29/DealerAuto/commits/main/) | commit history |
+
+## Stage 10: MariaDB and full CRUD
+MariaDB runs in Docker. Data lives in three tables (`users`, `body_types`, `cars`), with foreign keys,
+parameterized queries and a JOIN that brings the body type name with every
+car. Editing and deleting are done on the detail page.
+ 
+The fixed values of the fuel are the same in `database/schema.sql` (ENUM), `backend/src/validation.js`
+and `frontend/src/constants.js`: `gas`, `diesel`, `electric`.
+## How to run
+```
+cp .env.example .env                  # then change the passwords
+docker compose up -d                  # the database, port 3306
+cd backend && cp .env.example .env    # the same values as in the root .env
+cd backend && npm install && npm run dev    # terminal 1, port 3001
+cd frontend && npm install && npm run dev   # terminal 2, port 5173
+```
+Reset the database to the test data: `docker compose down -v`, then `docker compose up -d`.
+## AI usage
+| Tool | Used for |
+| -------------- | ----------------------------------------- |
+| Claude | Generating initial README structure; drafting the HTML/CSS (stage 1), the JavaScript functions (stage 2) and the React files (stages 3 to 8), the Express backend (stage 9), the SQL schema and the database code (stage 10). |
+ 
+Details per stage: see the ai-log/ folder.
+ 
+## Status
+- [x] Stage 1: static mockup
+- [x] Stage 2: data logic in JavaScript
+- [x] Stage 3: Vite and React project
+- [x] Stage 4: components rendered from data
+- [x] Stage 5: local state and events
+- [x] Stage 6: data from a mock API
+- [x] Stage 7: form and validation
+- [x] Stage 8: routing and detail page
+- [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [ ] Stage 11: authentication with JWT
+

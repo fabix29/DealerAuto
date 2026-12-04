@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import carsRouter from "./routes/cars.js";
+import bodyTypesRouter from "./routes/body-types.js";
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use("/cars", carsRouter);
+app.use("/body-types", bodyTypesRouter);
 
 // Unknown route
 app.use((req, res) => {
@@ -24,6 +26,10 @@ app.use((req, res) => {
 
 // Central error handling (Express 5 sends the async errors here too)
 app.use((err, req, res, next) => {
+  // Invalid foreign key, for example a body_type_id that does not exist
+  if (err.code === "ER_NO_REFERENCED_ROW_2") {
+    return res.status(400).json({ error: "The body type does not exist" });
+  }
   console.error(err);
   const status = err.status || 500;
   res

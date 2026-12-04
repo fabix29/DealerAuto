@@ -38,3 +38,7 @@ export function updateCar(id, changes) {
 export function deleteCar(id) {
   return request(`/cars/${id}`, { method: "DELETE" });
 }
+
+export function fetchBodyTypes() {
+  return request("/body-types");
+}

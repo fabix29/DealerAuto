@@ -1,7 +1,7 @@
 // Server side validation: the data from the client is never trusted.
-// The fixed values must be the same as in frontend/src/constants.js.
+// The fixed values must be the same as in frontend/src/constants.js
+// and in the ENUM of database/schema.sql.
 export const FUELS = ["gas", "diesel", "electric"];
-export const BODY_TYPES = ["SUV", "Sedan", "Hatchback"];
 const TITLE_MAX = 100;
 
 // partial = true for PATCH (only the fields that were sent are checked)
@@ -38,12 +38,13 @@ export function validateCar(body, { partial = false } = {}) {
     data.sold = false;
   }
 
-  // Optional field of the data model
-  if (body.bodyType !== undefined) {
-    if (!BODY_TYPES.includes(body.bodyType)) {
-      errors.push(`bodyType must be one of: ${BODY_TYPES.join(", ")}`);
+  // null or missing means no body type
+  if (!partial || body.body_type_id !== undefined) {
+    const b = body.body_type_id ?? null;
+    if (b !== null && (!Number.isInteger(b) || b <= 0)) {
+      errors.push("body_type_id must be a valid id or null");
     } else {
-      data.bodyType = body.bodyType;
+      data.body_type_id = b;
     }
   }
 

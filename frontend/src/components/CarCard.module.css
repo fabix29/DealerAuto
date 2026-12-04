@@ -56,6 +56,17 @@
   border-radius: 50%;
   background: var(--ok);
 }
+/* Stage 10: the body type tag, next to the fuel badge */
+.bodyType {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.75rem;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+}
+
 /* Finished item: sold car */
 .done .title {
   text-decoration: line-through;

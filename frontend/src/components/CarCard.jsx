@@ -29,6 +29,9 @@ export default function CarCard({ car, onToggleSold, onDelete }) {
           <span className={`badge badge-${car.fuel}`}>
             {FUEL_LABELS[car.fuel]}
           </span>
+          {car.body_type_name && (
+            <span className={styles.bodyType}>{car.body_type_name}</span>
+          )}
         </div>
       </div>
       <div className={styles.side}>

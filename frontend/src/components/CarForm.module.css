@@ -23,3 +23,15 @@
 .form input[aria-invalid="true"] {
   border-color: var(--danger);
 }
+
+/* Stage 10: the row with the "Sold" checkbox, on one line */
+.form .checkbox {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}

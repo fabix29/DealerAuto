@@ -3,11 +3,21 @@ import { FUELS } from "../constants.js";
 import styles from "./CarForm.module.css";
 
 const TITLE_MAX = 100;
+const EMPTY = { title: "", fuel: "gas", body_type_id: null, sold: false };
 
-// Controlled form: the React state is the source of truth for the fields
-export default function CarForm({ onAdd }) {
-  const [title, setTitle] = useState("");
-  const [fuel, setFuel] = useState("gas");
+// Used for adding (the list page) and for editing (the detail page).
+export default function CarForm({
+  bodyTypes = [],
+  initial = EMPTY,
+  onSubmit,
+  submitLabel = "Add",
+  resetAfterSave = true,
+  showStatus = false,
+}) {
+  const [title, setTitle] = useState(initial.title);
+  const [fuel, setFuel] = useState(initial.fuel);
+  const [bodyTypeId, setBodyTypeId] = useState(initial.body_type_id);
+  const [sold, setSold] = useState(initial.sold);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
 
@@ -21,20 +31,27 @@ export default function CarForm({ onAdd }) {
   }
 
   async function handleSubmit(e) {
-    e.preventDefault(); // stops the page from reloading
-
+    e.preventDefault();
     const message = validate();
     if (message) {
       setError(message);
       return;
     }
-
     setError("");
     setSending(true);
     try {
-      await onAdd({ title: title.trim(), fuel, sold: false });
-      setTitle("");
-      setFuel("gas");
+      await onSubmit({
+        title: title.trim(),
+        fuel,
+        body_type_id: bodyTypeId,
+        sold,
+      });
+      if (resetAfterSave) {
+        setTitle(EMPTY.title);
+        setFuel(EMPTY.fuel);
+        setBodyTypeId(EMPTY.body_type_id);
+        setSold(EMPTY.sold);
+      }
     } catch (err) {
       setError(err.message);
     } finally {
@@ -75,6 +92,35 @@ export default function CarForm({ onAdd }) {
           ))}
         </select>
       </label>
+      <label>
+        Body type
+        {/* the values of a select are text; they are converted back to a number or null */}
+        <select
+          value={bodyTypeId ?? ""}
+          onChange={(e) =>
+            setBodyTypeId(e.target.value === "" ? null : Number(e.target.value))
+          }
+          data-testid="form-body_type_id"
+        >
+          <option value="">No body type</option>
+          {bodyTypes.map((b) => (
+            <option key={b.id} value={b.id}>
+              {b.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      {showStatus && (
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={sold}
+            onChange={(e) => setSold(e.target.checked)}
+            data-testid="form-sold"
+          />
+          Sold
+        </label>
+      )}
       {error && (
         <p className="error" data-testid="form-error">
           {error}
@@ -86,7 +132,7 @@ export default function CarForm({ onAdd }) {
         disabled={sending}
         data-testid="form-submit"
       >
-        {sending ? "Saving..." : "Add"}
+        {sending ? "Saving..." : submitLabel}
       </button>
     </form>
   );

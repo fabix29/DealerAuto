@@ -2,5 +2,6 @@
   "resource": "cars",
   "title": "title",
   "done": "sold",
-  "sample": { "fuel": "diesel" }
+  "sample": { "fuel": "diesel", "body_type_id": 1 },
+  "categories": "body-types"
 }

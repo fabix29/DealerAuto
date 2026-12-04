@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
 import CarList from "../components/CarList.jsx";
 import CarForm from "../components/CarForm.jsx";
-import { createCar, deleteCar, fetchCars, updateCar } from "../api.js";
+import {
+  createCar,
+  deleteCar,
+  fetchBodyTypes,
+  fetchCars,
+  updateCar,
+} from "../api.js";
 import styles from "./CarsPage.module.css";
 
 export default function CarsPage() {
   const [cars, setCars] = useState([]);
+  const [bodyTypes, setBodyTypes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
@@ -15,8 +22,15 @@ export default function CarsPage() {
 
     async function load() {
       try {
-        const data = await fetchCars();
-        if (!ignore) setCars(data);
+        // the two requests start in parallel
+        const [carsData, bodyTypesData] = await Promise.all([
+          fetchCars(),
+          fetchBodyTypes(),
+        ]);
+        if (!ignore) {
+          setCars(carsData);
+          setBodyTypes(bodyTypesData);
+        }
       } catch (err) {
         if (!ignore) {
           setError(
@@ -37,7 +51,7 @@ export default function CarsPage() {
   // First the server, then the state: only what was saved reaches the screen
   async function handleAdd(car) {
     const created = await createCar(car); // the server returns the car with its id
-    setCars((prev) => [...prev, created]);
+    setCars((prev) => [created, ...prev]); // newest first, like on the server
   }
 
   async function handleToggleSold(id) {
@@ -68,7 +82,7 @@ export default function CarsPage() {
     <div className={styles.grid}>
       <section className="panel">
         <h2>Add car</h2>
-        <CarForm onAdd={handleAdd} />
+        <CarForm bodyTypes={bodyTypes} onSubmit={handleAdd} />
       </section>
 
       <section className="panel">
