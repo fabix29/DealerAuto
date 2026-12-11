@@ -454,3 +454,16 @@ Details per stage: see the ai-log/ folder.
 - [x] Stage 11: authentication with JWT
 - [ ] Stage 12: Docker Compose
 
+## Verification table: Stage 11
+
+| ID | Requirement | Where (permalink) | How to check |
+| -- | ----------- | ----------------- | ------------ |
+| S11-R1 | register creates an account; password stored only as a bcrypt hash | [routes/auth.js#L26-L54](https://github.com/fabix29/DealerAuto/blob/eed373973c6cd8b2b865b40317925a3a9c91f3ed/backend/src/routes/auth.js#L26-L54) | SELECT parola_hash FROM users |
+| S11-R2 | wrong login returns 401 with a message that does not say what was wrong | [routes/auth.js#L56-L74](https://github.com/fabix29/DealerAuto/blob/eed373973c6cd8b2b865b40317925a3a9c91f3ed/backend/src/routes/auth.js#L56-L74) | wrong password, unknown email |
+| S11-R3 | protected route returns 401 without token | [app.js#L23-L24](https://github.com/fabix29/DealerAuto/blob/eed373973c6cd8b2b865b40317925a3a9c91f3ed/backend/src/app.js#L23-L24), [middleware/auth.js#L1-L20](https://github.com/fabix29/DealerAuto/blob/eed373973c6cd8b2b865b40317925a3a9c91f3ed/backend/src/middleware/auth.js#L1-L20) | curl without header |
+| S11-R4 | two users see different lists | [routes/cars.js#L46-L53](https://github.com/fabix29/DealerAuto/blob/eed373973c6cd8b2b865b40317925a3a9c91f3ed/backend/src/routes/cars.js#L46-L53) (req.user.id), [database/schema.sql#L49-L61](https://github.com/fabix29/DealerAuto/blob/eed373973c6cd8b2b865b40317925a3a9c91f3ed/database/schema.sql#L49-L61) | log in as Ana, then Bogdan |
+| S11-R5 | another user's item gives 404 on read, update and delete | [routes/cars.js#L31-L43](https://github.com/fabix29/DealerAuto/blob/eed373973c6cd8b2b865b40317925a3a9c91f3ed/backend/src/routes/cars.js#L31-L43) (loadCar) | curl with Ana's token on Bogdan's id |
+| S11-R6 | user_id comes only from req.user.id | [routes/cars.js#L7-L8](https://github.com/fabix29/DealerAuto/blob/eed373973c6cd8b2b865b40317925a3a9c91f3ed/backend/src/routes/cars.js#L7-L8), [routes/cars.js](https://github.com/fabix29/DealerAuto/blob/main/backend/src/routes/cars.js) | search for DEMO_USER_ID, req.body.user_id |
+| S11-R7 | refresh keeps the session, logout closes it | [AuthContext.jsx#L7-L44](https://github.com/fabix29/DealerAuto/blob/eed373973c6cd8b2b865b40317925a3a9c91f3ed/frontend/src/auth/AuthContext.jsx#L7-L44) | refresh, then Log out |
+| S11-R8 | README Stage 11 section + AI log | [README.md](https://github.com/fabix29/DealerAuto/blob/main/README.md), [ai-log/etapa-11.md](https://github.com/fabix29/DealerAuto/blob/main/ai-log/etapa-11.md) | read |
+| S11-R9 | commit "Stage 11" pushed | [commit](https://github.com/fabix29/DealerAuto/commits/main/) | commit history |
