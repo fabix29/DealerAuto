@@ -4,8 +4,8 @@ import { parseId, validateCar } from "../validation.js";
 
 const router = Router();
 
-// Stage 10: a fixed demo user. In Stage 11 it is replaced by the id from the token.
-const DEMO_USER_ID = 1;
+// Ownership rule: every query filters by req.user.id, that is by the id
+// from the token, never by a user_id sent by the client.
 
 // JOIN with body_types, so the answer also has the name of the body type
 const SELECT_CAR = `
@@ -35,7 +35,7 @@ async function loadCar(req, res) {
     res.status(400).json({ error: "Invalid id" });
     return null;
   }
-  const car = await getCar(id, DEMO_USER_ID);
+  const car = await getCar(id, req.user.id);
   if (!car) {
     res.status(404).json({ error: "The car does not exist" });
     return null;
@@ -47,7 +47,7 @@ async function loadCar(req, res) {
 router.get("/", async (req, res) => {
   const [rows] = await pool.query(
     `${SELECT_CAR} WHERE c.user_id = ? ORDER BY c.sold ASC, c.created_at DESC, c.id DESC`,
-    [DEMO_USER_ID]
+    [req.user.id]
   );
   res.json(rows.map(mapCar));
 });
@@ -69,9 +69,9 @@ router.post("/", async (req, res) => {
   const [result] = await pool.query(
     `INSERT INTO cars (user_id, body_type_id, title, sold, fuel)
      VALUES (?, ?, ?, ?, ?)`,
-    [DEMO_USER_ID, data.body_type_id, data.title, data.sold, data.fuel]
+    [req.user.id, data.body_type_id, data.title, data.sold, data.fuel]
   );
-  res.status(201).json(await getCar(result.insertId, DEMO_USER_ID));
+  res.status(201).json(await getCar(result.insertId, req.user.id));
 });
 
 // PATCH /cars/:id (partial update)
@@ -92,9 +92,9 @@ router.patch("/:id", async (req, res) => {
   const set = columns.map((col) => `${col} = ?`).join(", ");
   await pool.query(
     `UPDATE cars SET ${set} WHERE id = ? AND user_id = ?`,
-    [...columns.map((col) => data[col]), car.id, DEMO_USER_ID]
+    [...columns.map((col) => data[col]), car.id, req.user.id]
   );
-  res.json(await getCar(car.id, DEMO_USER_ID));
+  res.json(await getCar(car.id, req.user.id));
 });
 
 // DELETE /cars/:id
@@ -103,7 +103,7 @@ router.delete("/:id", async (req, res) => {
   if (!car) return;
   await pool.query("DELETE FROM cars WHERE id = ? AND user_id = ?", [
     car.id,
-    DEMO_USER_ID,
+    req.user.id,
   ]);
   res.status(204).end();
 });

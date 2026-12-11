@@ -89,3 +89,23 @@
   color: var(--muted);
   font-size: 0.875rem;
 }
+
+/* Stage 11: the name of the user and the log out button */
+.user {
+  padding: 0 8px;
+  font-weight: 600;
+}
+.logout {
+  background: transparent;
+  border: 1px solid var(--muted);
+  color: var(--header-text);
+  border-radius: 8px;
+  padding: 5px 12px;
+  font: inherit;
+  cursor: pointer;
+}
+.logout:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}

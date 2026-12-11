@@ -2,6 +2,8 @@ import express from "express";
 import cors from "cors";
 import carsRouter from "./routes/cars.js";
 import bodyTypesRouter from "./routes/body-types.js";
+import authRouter from "./routes/auth.js";
+import { requireAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -16,7 +18,10 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok" });
 });
 
-app.use("/cars", carsRouter);
+app.use("/auth", authRouter);
+
+// Everything under /cars needs a valid token
+app.use("/cars", requireAuth, carsRouter);
 app.use("/body-types", bodyTypesRouter);
 
 // Unknown route

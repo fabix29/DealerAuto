@@ -408,3 +408,49 @@ Details per stage: see the ai-log/ folder.
 | S10-R7 | compose up starts the DB, down -v resets it | [docker-compose.yml](https://github.com/fabix29/DealerAuto/blob/main/docker-compose.yml) | run both |
 | S10-R8 | README Stage 10 section + AI log | [README.md](https://github.com/fabix29/DealerAuto/blob/main/README.md), [ai-log/etapa-10.md](https://github.com/fabix29/DealerAuto/blob/main/ai-log/etapa-10.md) | read |
 | S10-R9 | commit "Stage 10" pushed | [commit](https://github.com/fabix29/DealerAuto/commits/main/) | commit history |
+
+## Stage 11: authentication
+Register and login with hashed passwords (bcrypt) and JWT. Every car belongs to a
+user, and the user id always comes from the token, never from the request
+body. Demo accounts: `ana@dealerauto.local` and `bogdan@dealerauto.local`,
+password `parola123`.
+ 
+The routes `POST /auth/register` (fields `nume`, `email`, `parola`), `POST /auth/login`
+(`email`, `parola`) and `GET /auth/me` are public or need a token, and everything under
+`/cars` needs `Authorization: Bearer <token>`. The token is kept in `localStorage`
+(simple, but any script in the page could read it; real apps prefer httpOnly cookies).
+## How to run
+```
+cp .env.example .env                  # then change the passwords
+docker compose up -d                  # the database, port 3306
+cd backend && cp .env.example .env    # the same DB values as in the root .env, and a real JWT_SECRET
+cd backend && npm install && npm run dev    # terminal 1, port 3001
+cd frontend && npm install && npm run dev   # terminal 2, port 5173
+```
+Generate the secret for `backend/.env` (at least 32 characters):
+`node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+ 
+Reset the database to the test data (also needed when `schema.sql` changes):
+`docker compose down -v`, then `docker compose up -d`.
+ 
+## AI usage
+| Tool | Used for |
+| -------------- | ----------------------------------------- |
+| Claude | Generating initial README structure; drafting the HTML/CSS (stage 1), the JavaScript functions (stage 2) and the React files (stages 3 to 8), the Express backend (stage 9), the SQL schema and the database code (stage 10), the authentication code (stage 11). |
+ 
+Details per stage: see the ai-log/ folder.
+ 
+## Status
+- [x] Stage 1: static mockup
+- [x] Stage 2: data logic in JavaScript
+- [x] Stage 3: Vite and React project
+- [x] Stage 4: components rendered from data
+- [x] Stage 5: local state and events
+- [x] Stage 6: data from a mock API
+- [x] Stage 7: form and validation
+- [x] Stage 8: routing and detail page
+- [x] Stage 9: own backend with Express
+- [x] Stage 10: MariaDB and full CRUD
+- [x] Stage 11: authentication with JWT
+- [ ] Stage 12: Docker Compose
+

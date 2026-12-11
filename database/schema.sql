@@ -1,4 +1,4 @@
--- DealerAuto schema, Stage 10
+-- DealerAuto schema, Stage 11 (users with hashed passwords)
 -- Runs automatically at the first start of the MariaDB container
 -- (mounted in /docker-entrypoint-initdb.d by docker-compose.yml)
 
@@ -16,9 +16,9 @@ DROP TABLE IF EXISTS users;
 
 CREATE TABLE users (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(100) NOT NULL,
+  nume VARCHAR(100) NOT NULL,
   email VARCHAR(255) NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NOT NULL,
+  parola_hash VARCHAR(255) NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -45,14 +45,17 @@ CREATE TABLE cars (
 -- Initial data
 INSERT INTO body_types (name) VALUES ('SUV'), ('Sedan'), ('Hatchback');
 
--- Stage 10: demo user; the authentication comes in Stage 11 (the password
--- is not used yet)
-INSERT INTO users (id, name, email, password_hash)
-VALUES (1, 'Demo User', 'demo@dealerauto.local', 'not-set-until-s11');
+-- Demo users, the password for both is: parola123 (bcrypt hash, cost 10)
+INSERT INTO users (id, nume, email, parola_hash) VALUES
+  (1, 'Ana Demo', 'ana@dealerauto.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC'),
+  (2, 'Bogdan Demo', 'bogdan@dealerauto.local',
+   '$2b$10$HFA5AEE1YiIQ3gqqta6b9.yxY9arLAxWj9EVfMuje3PeDMuipcoEC');
 
+-- Different cars for every user, so the separation of the data can be seen
 INSERT INTO cars (user_id, body_type_id, title, sold, fuel) VALUES
   (1, 1, 'Dacia Duster 2021', FALSE, 'diesel'),
   (1, 3, 'Volkswagen Golf 2019', TRUE, 'gas'),
   (1, 2, 'Tesla Model 3 2022', FALSE, 'electric'),
-  (1, NULL, 'Skoda Octavia 2020', FALSE, 'diesel'),
-  (1, 3, 'Renault Clio 2018', TRUE, 'gas');
+  (2, NULL, 'Skoda Octavia 2020', FALSE, 'diesel'),
+  (2, 3, 'Renault Clio 2018', TRUE, 'gas');
